@@ -1,0 +1,329 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../layouts/Base.astro';
+import Icon, { type IconName } from '../components/Icon.astro';
+import Shot from '../components/Shot.astro';
+import { Image } from 'astro:assets';
+import iconImg from '../assets/icon.png';
+import pageLight from '../assets/screens/page-light.webp';
+import pageDark from '../assets/screens/page-dark.webp';
+import boardLight from '../assets/screens/board-light.webp';
+import boardDark from '../assets/screens/board-dark.webp';
+import canvasLight from '../assets/screens/canvas-light.webp';
+import canvasDark from '../assets/screens/canvas-dark.webp';
+import phoneLight from '../assets/screens/phone-light.webp';
+import phoneDark from '../assets/screens/phone-dark.webp';
+import { latestRelease, formatSize, RELEASES_URL, REPO, type AssetKey } from '../lib/release';
+
+const DOCS = 'https://docs.drusite.dev';
+const release = await latestRelease();
+
+const released = release
+  ? release.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  : undefined;
+
+function file(key: AssetKey, label: string) {
+  const a = release?.assets[key];
+  return a
+    ? { label, href: a.url, detail: formatSize(a.size), title: a.name }
+    : { label, href: RELEASES_URL, detail: 'Releases page', title: undefined };
+}
+
+const features: { icon: IconName; title: string; body: string; link?: { href: string; text: string } }[] = [
+  {
+    icon: 'server',
+    title: 'Your notes, on your server',
+    body: 'Your devices sync through a server you run, and your notes are kept there and on your own devices, nowhere else. Each device has a full, encrypted copy that works offline and merges edits from anyone without conflicts.',
+    link: { href: `${DOCS}/self-hosting/`, text: 'Self-hosting' },
+  },
+  {
+    icon: 'lock',
+    title: 'End-to-end encryption, if you want it',
+    body: 'Any workspace can be end-to-end encrypted. Then only your devices and the people you share it with can read it, and the server stores what it can’t read.',
+    link: { href: `${DOCS}/using/encryption.html`, text: 'Encrypted workspaces' },
+  },
+  {
+    icon: 'bot',
+    title: 'Agents over MCP',
+    body: 'Claude Code, Codex or any other MCP client can read and edit your notes through your server’s /mcp, with the permissions you give it. Agents never delete anything for good, and every change they make can be undone.',
+    link: { href: `${DOCS}/using/agents.html`, text: 'Agents and MCP' },
+  },
+  {
+    icon: 'import',
+    title: 'Import from Notion',
+    body: 'Bring a workspace across from a Notion export, with its pages, databases and images. Importing through Notion’s API keeps property types, formulas, rollups and relations too.',
+    link: { href: `${DOCS}/using/import.html`, text: 'Importing from Notion' },
+  },
+  {
+    icon: 'devices',
+    title: 'Desktop, mobile and web',
+    body: 'One app for macOS, Windows, Linux, Android, iPhone and iPad, and the same app in a browser, served by your server.',
+    link: { href: `${DOCS}/using/install.html`, text: 'Installing' },
+  },
+  {
+    icon: 'code',
+    title: 'Open source',
+    body: 'Licensed AGPL-3.0-or-later, with no contributor licence agreement. The security design is published, and every release lists its files’ checksums.',
+    link: { href: `https://github.com/${REPO}`, text: 'Source code' },
+  },
+];
+
+const more = [
+  ['Databases', 'Table, board, calendar, list and gallery views, relations, rollups and Notion’s formula language.'],
+  ['Sharing', 'Workspaces with owners, editors, viewers and guests, and private pages.'],
+  ['Version history', 'Every version of every page, kept on the server and your devices, and any of them restored.'],
+  ['Search and Ask', 'Search by meaning and ask questions of your notes, with any AI provider or your own models. Drusite works fully without AI.'],
+  ['Meeting notes', 'Record or upload a meeting, and get a summary, decisions, action items and the transcript.'],
+  ['Journal and canvas', 'A page for every day, and a whiteboard for notes, shapes and pages.'],
+  ['Publish to the web', 'Publish a page as a read-only web page, or a set of pages as a small site.'],
+  ['A Markdown folder', 'On a desktop, keep your pages as plain Markdown files, in step both ways.'],
+] as const;
+
+const platforms: {
+  icon: IconName;
+  name: string;
+  note: string;
+  files?: ReturnType<typeof file>[];
+  text?: string;
+  href?: string;
+}[] = [
+  { icon: 'laptop', name: 'macOS', note: 'macOS 12.3 or newer, Apple silicon and Intel', files: [file('dmg', '.dmg')] },
+  { icon: 'monitor', name: 'Windows', note: 'Windows 10 and 11, x64', files: [file('exe', 'Installer')] },
+  {
+    icon: 'terminal',
+    name: 'Linux',
+    note: 'x86_64: any distribution, or a package for yours',
+    files: [file('appimage', 'AppImage'), file('deb', '.deb'), file('rpm', '.rpm'), file('arch', 'Arch')],
+  },
+  { icon: 'smartphone', name: 'Android', note: 'arm64', files: [file('apk', '.apk')] },
+  {
+    icon: 'tablet',
+    name: 'iPhone and iPad',
+    note: 'Published through Apple’s TestFlight',
+    text: 'How to install',
+    href: `${DOCS}/using/install.html#iphone-and-ipad`,
+  },
+  {
+    icon: 'globe',
+    name: 'Browser',
+    note: 'The full app, served by your server: open its address',
+    text: 'The web app',
+    href: `${DOCS}/self-hosting/web-app.html`,
+  },
+];
+
+const version = release?.version;
+const helmVersion = version ? ` \\\n  --version ${version}` : '';
+---
+
+<Base
+  title="Drusite: open-source notes on your own server"
+  description="Drusite is an open-source notes app with Notion’s pages and databases. Your notes live on a server you run, and any workspace can be end-to-end encrypted."
+>
+  <section class="hero">
+    <div class="wrap hero-text">
+      <Image class="hero-icon" src={iconImg} alt="The Drusite icon: amethyst crystals" width={96} height={96} densities={[1, 2]} loading="eager" />
+      <h1>Notes on your own server</h1>
+      <p class="lede">
+        Drusite is an open-source notes app with Notion’s pages and databases, that keeps your notes on a server you
+        run and can encrypt them end to end.
+      </p>
+      <div class="actions">
+        <a class="button primary" href="#download"><Icon name="download" size={18} />Download</a>
+        <a class="button" href="#self-host">Run a server<Icon name="arrow" size={18} /></a>
+      </div>
+      <p class="meta">
+        {version ? <>Version {version}</> : <>Latest release</>} · macOS, Windows, Linux, Android, iOS and the web · AGPL-3.0
+      </p>
+    </div>
+    <div class="wrap-wide hero-shot">
+      <div class="phone hero-phone">
+        <Shot
+          light={phoneLight}
+          dark={phoneDark}
+          alt="A page in Drusite on a phone: Riverbend Garden, with a checklist of spring tasks and a tab bar at the bottom."
+          widths={[300, 600, 900]}
+          sizes="300px"
+        />
+      </div>
+      <div class="window hero-desktop">
+        <Shot
+          light={pageLight}
+          dark={pageDark}
+          alt="A page in Drusite: a sidebar of pages on the left, and a page called Riverbend Garden with a checklist of spring tasks."
+          widths={[720, 1080, 1440, 2160, 2880]}
+          sizes="(min-width: 1240px) 1200px, calc(100vw - 32px)"
+          eager
+        />
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section">
+    <div class="wrap">
+      <h2>What sets it apart</h2>
+      <ul class="features">
+        {
+          features.map((f) => (
+            <li class="feature">
+              <span class="feature-icon">
+                <Icon name={f.icon} size={20} />
+              </span>
+              <h3>{f.title}</h3>
+              <p>{f.body}</p>
+              {f.link && (
+                <a class="more" href={f.link.href}>
+                  {f.link.text}
+                  <Icon name="arrow" size={14} />
+                </a>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section id="screens" class="section tinted">
+    <div class="wrap">
+      <h2>Pages, databases and a canvas</h2>
+      <p class="section-lede">Every database is a set of pages, with as many views as you like. On a phone, it’s the same app.</p>
+      <div class="gallery">
+        <figure class="g-board">
+          <div class="window">
+            <Shot
+              light={boardLight}
+              dark={boardDark}
+              alt="A database of garden tasks shown as a board, in columns for Not started, In progress and Done."
+              widths={[640, 960, 1440, 1920]}
+              sizes="(min-width: 1120px) 760px, calc(100vw - 32px)"
+            />
+          </div>
+          <figcaption>A database as a board</figcaption>
+        </figure>
+        <figure class="g-phone">
+          <div class="phone">
+            <Shot
+              light={phoneLight}
+              dark={phoneDark}
+              alt="The Riverbend Garden page on a phone, with a tab bar at the bottom."
+              widths={[300, 600, 900]}
+              sizes="(min-width: 1120px) 300px, 60vw"
+            />
+          </div>
+          <figcaption>On a phone</figcaption>
+        </figure>
+        <figure class="g-canvas">
+          <div class="window">
+            <Shot
+              light={canvasLight}
+              dark={canvasDark}
+              alt="A canvas with a frame of garden beds drawn as coloured boxes, and two sticky notes."
+              widths={[640, 960, 1440, 1920]}
+              sizes="(min-width: 1120px) 760px, calc(100vw - 32px)"
+            />
+          </div>
+          <figcaption>The canvas</figcaption>
+        </figure>
+      </div>
+      <h3 class="more-title">Also in it</h3>
+      <dl class="more-list">
+        {
+          more.map(([t, d]) => (
+            <div>
+              <dt>{t}</dt>
+              <dd>{d}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <section id="download" class="section">
+    <div class="wrap">
+      <h2>Download</h2>
+      <p class="section-lede">
+        {
+          release ? (
+            <>
+              Drusite {release.version}, released {released}.{' '}
+              <a href={release.url}>Release notes</a>
+            </>
+          ) : (
+            <>
+              Every release is on <a href={RELEASES_URL}>the releases page</a>.
+            </>
+          )
+        }
+      </p>
+      <ul class="platforms">
+        {
+          platforms.map((p) => (
+            <li class="platform">
+              <div class="platform-head">
+                <Icon name={p.icon} size={22} />
+                <h3>{p.name}</h3>
+              </div>
+              <p>{p.note}</p>
+              <div class="files">
+                {p.files?.map((f) => (
+                  <a class="file" href={f.href} title={f.title}>
+                    <Icon name="download" size={16} />
+                    <span>{f.label}</span>
+                    <span class="size">{f.detail}</span>
+                  </a>
+                ))}
+                {p.href && (
+                  <a class="file" href={p.href}>
+                    <span>{p.text}</span>
+                    <Icon name="arrow" size={16} />
+                  </a>
+                )}
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="fineprint">
+        The apps check for updates themselves. Check files against the release’s{' '}
+        <a href={release?.assets.sums?.url ?? RELEASES_URL}>SHA256SUMS</a>. <a href={`${DOCS}/using/install.html`}
+          >Installing</a
+        > has the details for each platform, and <a href={`https://github.com/${REPO}/releases`}>every release</a> is on GitHub.
+      </p>
+    </div>
+  </section>
+
+  <section id="self-host" class="section tinted">
+    <div class="wrap">
+      <h2>Run your own server</h2>
+      <p class="section-lede">
+        The apps sync through a server you run: one Rust program, with PostgreSQL and pgvector, and any S3-compatible store.
+        Try it on your own computer in ten minutes, then take it to production.
+      </p>
+      <div class="hosting">
+        <div class="host-card">
+          <h3>Docker Compose</h3>
+          <p>The server, PostgreSQL and SeaweedFS on one machine.</p>
+          <pre><code>git clone --depth 1 https://github.com/drusitehq/drusite.git
+cd drusite/deploy/compose
+./setup.sh
+docker compose up -d
+docker compose run --rm drusite account create you@example.com</code></pre>
+          <a class="more" href={`${DOCS}/self-hosting/quick-start.html`}>Run a server in ten minutes<Icon name="arrow" size={14} /></a>
+        </div>
+        <div class="host-card">
+          <h3>Kubernetes with Helm</h3>
+          <p>The chart, with your own database and object store.</p>
+          <pre><code>helm install drusite oci://ghcr.io/drusitehq/charts/drusite{helmVersion} \
+  -n drusite -f values.yaml</code></pre>
+          <a class="more" href={`${DOCS}/self-hosting/helm.html`}>Kubernetes with Helm<Icon name="arrow" size={14} /></a>
+        </div>
+      </div>
+      <p class="fineprint">
+        <a href={`${DOCS}/self-hosting/`}>Self-hosting</a> covers the rest: HTTPS, single sign-on, email, AI providers,
+        backups and upgrades.
+      </p>
+    </div>
+  </section>
+</Base>

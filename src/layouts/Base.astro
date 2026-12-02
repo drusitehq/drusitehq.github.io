@@ -1,0 +1,84 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import '../styles/global.css';
+import iconImg from '../assets/icon.png';
+import { Image } from 'astro:assets';
+import { REPO } from '../lib/release';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+// The 404 page is served at any missing address, so it has no address of its own.
+const notFound = Astro.url.pathname.startsWith('/404');
+const canonical = new URL(notFound ? '/' : Astro.url.pathname, Astro.site);
+const og = new URL('/og.png', Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {notFound ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1b1a1f" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Drusite" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to the content</a>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="/" aria-label="Drusite, home">
+          <Image src={iconImg} alt="" width={28} height={28} densities={[1, 2]} loading="eager" />
+          <span>Drusite</span>
+        </a>
+        <nav aria-label="Main">
+          <ul>
+            <li class="nav-section"><a href="/#features">Features</a></li>
+            <li class="nav-section"><a href="/#download">Download</a></li>
+            <li class="nav-section"><a href="/#self-host">Self-host</a></li>
+            <li><a href="https://docs.drusite.dev/">Docs</a></li>
+            <li><a href={`https://github.com/${REPO}`}>GitHub</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <div class="footer-brand">
+          <Image src={iconImg} alt="" width={24} height={24} densities={[1, 2]} />
+          <p>Drusite is open source, under the AGPL-3.0-or-later.</p>
+        </div>
+        <nav aria-label="Footer">
+          <ul>
+            <li><a href={`https://github.com/${REPO}`}>GitHub</a></li>
+            <li><a href="https://docs.drusite.dev/">Documentation</a></li>
+            <li><a href={`https://github.com/${REPO}/releases`}>Releases</a></li>
+            <li><a href={`https://github.com/${REPO}/security/policy`}>Security policy</a></li>
+            <li><a href={`https://github.com/${REPO}/blob/main/LICENSE`}>Licence</a></li>
+            <li><a href="https://github.com/drusitehq/drusitehq.github.io">This site's source</a></li>
+          </ul>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
