@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://drusite.dev/sitemap-index.xml
+Sitemap: https://docs.drusite.dev/sitemap-index.xml
