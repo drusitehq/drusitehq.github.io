@@ -1,0 +1,167 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+import Base from '../layouts/Base.astro';
+import { REPO } from '../lib/release';
+
+const updated = '4 December 2026';
+---
+
+<Base
+  title="Privacy policy · Drusite"
+  description="What the Drusite apps, the Drusite server and this website do with your data: your notes stay on your device and the server you choose, and the developers receive none of it."
+>
+  <section class="section legal">
+    <div class="wrap">
+      <h1>Privacy policy</h1>
+      <p class="section-lede">Last updated {updated}.</p>
+
+      <p class="legal-summary">
+        <strong>In short:</strong> the people who make Drusite never receive your notes or anything about you. Your notes
+        stay on your device, and on the Drusite server you choose to sign in to, if any. The apps have no analytics,
+        advertising, tracking or crash reporting.
+      </p>
+
+      <p>
+        This policy covers the Drusite apps (macOS, Windows, Linux, Android, iPhone and iPad, and the web app), the
+        Drusite server software, and this website. Drusite is open-source software developed by the Drusite project; the
+        source code is public at <a href={`https://github.com/${REPO}`}>github.com/{REPO}</a>, so anyone can check what
+        it does.
+      </p>
+
+      <h2>What the developers receive</h2>
+      <p>
+        Nothing about you or your notes. We don't run accounts, servers for your notes, analytics or advertising, and
+        the apps send us nothing. There is no data for us to sell or share.
+      </p>
+
+      <h2>Your notes on your device</h2>
+      <ul>
+        <li>
+          Notes, journal entries, databases, attachments, recordings and settings are stored on your device, in an
+          encrypted database. Its key is kept in the system's key store (Keychain on Apple devices, Android Keystore,
+          Windows Credential Manager or the Linux secret service).
+        </li>
+        <li>
+          If you never sign in to a server, nothing you write leaves the device, apart from what you send yourself (an
+          export, or an AI provider you set up, below).
+        </li>
+      </ul>
+
+      <h2>A Drusite server, if you sign in</h2>
+      <ul>
+        <li>
+          Signing in is optional and is to a server you choose, run by you, your organisation or someone you trust. That
+          server stores your account (email address, name, and the ways you sign in), your workspaces and what you write
+          in them, so your devices can sync and people you invite can collaborate.
+        </li>
+        <li>
+          Whoever runs that server is responsible for the data on it, and their own privacy terms apply. The Drusite
+          developers have no access to it.
+        </li>
+        <li>
+          The server encrypts notes at rest. With an <strong>encrypted workspace</strong>, notes are also encrypted on your
+          devices before they're sent (end-to-end), so the server stores what it can't read.
+        </li>
+        <li>
+          Within a workspace, the server can show who changed a page, and page views per day and who viewed a page
+          (people can choose not to be listed; owners can turn this off). This stays on that server, visible to the
+          workspace's members.
+        </li>
+        <li>
+          The app signs in through your browser and never sees your password. It holds a sign-in token bound to a key
+          that stays on the device.
+        </li>
+      </ul>
+
+      <h2>Services you choose to connect</h2>
+      <p>
+        Some features send data to a service only when you set it up and use it. What that service does with the data
+        is governed by its own privacy policy.
+      </p>
+      <ul>
+        <li>
+          <strong>AI features</strong> (Ask, summaries, transcription of meetings, search by meaning): the text or audio
+          involved goes to the AI provider you or your server's owner configured, such as OpenAI, Anthropic or a model you
+          run yourself. Nothing goes to an AI provider unless one is set up.
+        </li>
+        <li>
+          <strong>Calendars</strong> (Google, Microsoft, Nextcloud): your server reads your events to show them beside your
+          notes. Events aren't stored on the server.
+        </li>
+        <li>
+          <strong>Notion import</strong>: the app reads the pages you choose from Notion, with a token you provide.
+        </li>
+        <li>
+          <strong>Agents</strong> (MCP): an AI agent you connect can read, and if you allow it, change, the workspaces you
+          grant it.
+        </li>
+        <li>
+          <strong>Publishing</strong>: a page you publish to the web is readable by anyone with its link, until you take it
+          down.
+        </li>
+      </ul>
+
+      <h2>Checking for updates</h2>
+      <p>
+        The apps ask GitHub once a day whether there's a newer version of Drusite (you can turn this off: Settings →
+        About → Check automatically). The request carries nothing about you or your notes, but like any web request,
+        GitHub sees your IP address; see <a
+          href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement"
+          >GitHub's privacy statement</a
+        >. The web app doesn't make this request.
+      </p>
+
+      <h2>Permissions</h2>
+      <ul>
+        <li>
+          <strong>Microphone</strong>: only to record meetings, when you start a recording. Recordings are kept with your
+          notes.
+        </li>
+        <li><strong>Files and photos</strong>: only the files you pick, to attach, import or export them.</li>
+        <li><strong>Network</strong>: to sync with your server and reach the services you connect.</li>
+      </ul>
+
+      <h2>Children</h2>
+      <p>Drusite isn't directed at children under 13, and we don't knowingly receive data from anyone.</p>
+
+      <h2>Deleting your data</h2>
+      <ul>
+        <li>
+          <strong>On a device</strong>: delete pages and workspaces in the app. On a phone or tablet, uninstalling the app removes its data.
+        </li>
+        <li>
+          <strong>On a server</strong>: in the app, open the account at the bottom of the sidebar, then <strong
+            >Settings → Account &amp; sync → Delete account</strong
+          >. That deletes your account, sign-ins and keys, and the workspaces only you are in. See
+          <a href="https://docs.drusite.dev/using/sign-in.html#deleting-your-account">Deleting your account</a>. The
+          server's owner can help too.
+        </li>
+      </ul>
+
+      <h2>This website</h2>
+      <p>
+        drusite.dev and docs.drusite.dev are static pages served by GitHub Pages, with no cookies, analytics or
+        third-party scripts. GitHub keeps standard server logs, such as IP addresses, to run the service; see
+        <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement"
+          >GitHub's privacy statement</a
+        >.
+      </p>
+
+      <h2>Changes</h2>
+      <p>
+        If this policy changes, the new version is published here with a new date. Its history is in
+        <a href="https://github.com/drusitehq/drusitehq.github.io/commits/main/src/pages/privacy.astro">this site's
+          repository</a
+        >.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions about this policy or Drusite's handling of data: open an issue at
+        <a href={`https://github.com/${REPO}/issues`}>github.com/{REPO}/issues</a>. To report a security or privacy problem
+        privately, use <a href={`https://github.com/${REPO}/security/advisories/new`}>private vulnerability reporting</a>.
+        For data on a server you use, contact whoever runs that server.
+      </p>
+    </div>
+  </section>
+</Base>

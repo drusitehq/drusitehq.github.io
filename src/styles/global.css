@@ -759,3 +759,41 @@ pre {
     justify-content: center;
   }
 }
+
+/* ---- Legal pages (privacy policy) ---- */
+
+.legal .wrap {
+  max-width: 760px;
+}
+
+.legal h1 {
+  font-size: clamp(32px, 5vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.legal h2 {
+  margin-top: 40px;
+  font-size: 22px;
+}
+
+.legal p,
+.legal ul {
+  margin-top: 12px;
+  line-height: 1.65;
+}
+
+.legal ul {
+  padding-left: 1.25em;
+}
+
+.legal li + li {
+  margin-top: 8px;
+}
+
+.legal-summary {
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: var(--bg-sidebar);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
