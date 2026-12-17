@@ -1,0 +1,68 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
+// Small, live-looking windows around the hero's text: a line being typed on a page, a checklist
+// ticking itself off, a card dragged across a board, and an agent making a change over MCP. Each
+// shows something the app does today: there are no other people's cursors or avatars, since the
+// app has no presence yet. All of it is HTML and CSS animations, drawn with the app's tokens; it is decoration, so screen readers
+// skip it, and it stands still when the reader asks for less motion. The styles are in
+// global.css, under "Hero scene".
+
+import Icon from './Icon.astro';
+---
+
+<div class="scene" aria-hidden="true">
+  <div class="mini mini-page">
+    <div class="mini-bar">
+      <span class="dots"><i></i><i></i><i></i></span>
+      <span class="mini-title">Riverbend Garden</span>
+    </div>
+    <div class="mini-body">
+      <p class="mp-h">🌱 Riverbend Garden</p>
+      <span class="bar w90"></span>
+      <span class="bar w70"></span>
+      <p class="mp-type"><span class="typed">Water the beds before 9am</span></p>
+      <span class="bar w80"></span>
+    </div>
+  </div>
+
+  <div class="mini mini-tasks">
+    <div class="mini-bar">
+      <span class="dots"><i></i><i></i><i></i></span>
+      <span class="mini-title">This spring</span>
+    </div>
+    <ul class="mini-body todo">
+      <li><span class="box"><Icon name="check" size={10} /></span>Order compost</li>
+      <li><span class="box"><Icon name="check" size={10} /></span>Fix the shed door</li>
+      <li><span class="box"><Icon name="check" size={10} /></span>Map the new beds</li>
+    </ul>
+  </div>
+
+  <div class="mini mini-board">
+    <div class="mini-bar">
+      <span class="dots"><i></i><i></i><i></i></span>
+      <span class="mini-title">Garden tasks</span>
+      <span class="mini-view"><Icon name="table" size={11} />Board</span>
+    </div>
+    <div class="mini-body cols">
+      <div class="col"><em>Not started</em><span class="card">Seed swap</span><span class="card">Rota</span></div>
+      <div class="col"><em>In progress</em><span class="card">Plot map</span></div>
+      <div class="col"><em>Done</em><span class="card">Compost</span></div>
+      <span class="card mover">Mulch the paths<span class="pointer"><svg viewBox="0 0 16 16"><path d="M2 1.5 14 7l-5.2 1.4L6.6 14z" /></svg></span></span>
+    </div>
+  </div>
+
+  <div class="mini mini-agent">
+    <div class="mini-bar">
+      <span class="dots"><i></i><i></i><i></i></span>
+      <span class="mini-title"><Icon name="bot" size={11} />Agent over MCP</span>
+    </div>
+    <div class="mini-body">
+      <p class="ask"><span class="typed">Add a task: mulch the paths</span></p>
+      <p class="done"><Icon name="check" size={12} />Added a row · it can be undone</p>
+    </div>
+  </div>
+
+  <span class="chip chip-lock"><Icon name="lock" size={13} />End-to-end encrypted</span>
+  <span class="chip chip-sync"><i class="pulse"></i>Synced with your server</span>
+</div>

@@ -5,7 +5,9 @@ The website for [Drusite](https://github.com/drusitehq/drusite), served at
 [docs.drusite.dev](https://docs.drusite.dev), built from the `docs/` folder of the app's repository.
 
 One page, built with [Astro](https://astro.build) as static HTML and CSS: no client JavaScript,
-analytics, cookies or web fonts.
+analytics, cookies or web fonts. Its motion (the hero's live windows and cycling headline, the band
+under it, the screenshot tour and the cards rising in) is CSS animations, scroll-driven where the
+browser has them, and stands still for readers who ask for reduced motion.
 
 ## Working on it
 
@@ -20,6 +22,7 @@ npm run preview   # serves dist/
 |---|---|
 | The page | `src/pages/index.astro` |
 | Header, footer, `<head>` | `src/layouts/Base.astro` |
+| The live windows around the hero | `src/components/HeroScene.astro`, styled under "Motion" in `global.css` |
 | Styles | `src/styles/global.css`, with the app's colour tokens (`ui/src/styles/tokens.css` in the app) |
 | Download links | `src/lib/release.ts` |
 | Screenshots | `src/assets/screens/`, a light and a dark one of each |

@@ -3,7 +3,9 @@
 import Base from '../layouts/Base.astro';
 import Icon, { type IconName } from '../components/Icon.astro';
 import Shot from '../components/Shot.astro';
+import HeroScene from '../components/HeroScene.astro';
 import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import iconImg from '../assets/icon.png';
 import pageLight from '../assets/screens/page-light.webp';
 import pageDark from '../assets/screens/page-dark.webp';
@@ -28,6 +30,27 @@ function file(key: AssetKey, label: string) {
     ? { label, href: a.url, detail: formatSize(a.size), title: a.name }
     : { label, href: RELEASES_URL, detail: 'Releases page', title: undefined };
 }
+
+// The hero's headline cycles through these; screen readers and search engines read "Notes on your own server".
+const words: { icon: IconName; text: string }[] = [
+  { icon: 'file', text: 'Notes' },
+  { icon: 'table', text: 'Databases' },
+  { icon: 'shapes', text: 'Canvases' },
+  { icon: 'book', text: 'Journals' },
+  { icon: 'mic', text: 'Meeting notes' },
+];
+
+// The band that scrolls under the hero.
+const traits: { icon: IconName; text: string }[] = [
+  { icon: 'server', text: 'On a server you run' },
+  { icon: 'lock', text: 'End-to-end encryption' },
+  { icon: 'wifi', text: 'Works offline' },
+  { icon: 'eye', text: 'No tracking' },
+  { icon: 'bot', text: 'Agents over MCP' },
+  { icon: 'import', text: 'Import from Notion' },
+  { icon: 'devices', text: 'macOS, Windows, Linux, Android, iOS and the web' },
+  { icon: 'code', text: 'AGPL-3.0, no CLA' },
+];
 
 const features: { icon: IconName; title: string; body: string; link?: { href: string; text: string } }[] = [
   {
@@ -67,6 +90,61 @@ const features: { icon: IconName; title: string; body: string; link?: { href: st
     link: { href: `https://github.com/${REPO}`, text: 'Source code' },
   },
 ];
+
+// The screenshots section: as you scroll past each step, the screenshot beside it changes.
+const tour = [
+  {
+    icon: 'file',
+    title: 'Pages',
+    body: 'Headings, to-dos, callouts, toggles, columns, code and formulas, with a slash menu for all of it. Edits from every device and everyone you share with merge without conflicts.',
+    light: pageLight,
+    dark: pageDark,
+    alt: 'A page in Drusite: a sidebar of pages on the left, and a page called Riverbend Garden with a tip about watering and a checklist of spring tasks.',
+    widths: [640, 960, 1440, 1920],
+    sizes: 'calc(100vw - 32px)',
+  },
+  {
+    icon: 'table',
+    title: 'Databases',
+    body: 'Every database is a set of pages, with as many views as you like: table, board, calendar, list and gallery.',
+    light: boardLight,
+    dark: boardDark,
+    alt: 'A database of garden tasks shown as a board, in columns for Not started, In progress and Done.',
+    widths: [640, 960, 1440, 1920],
+    sizes: 'calc(100vw - 32px)',
+  },
+  {
+    icon: 'shapes',
+    title: 'A canvas',
+    body: 'A whiteboard for sticky notes, shapes, frames and your pages, to plan things out before you write them down.',
+    light: canvasLight,
+    dark: canvasDark,
+    alt: 'A canvas with a frame of garden beds drawn as coloured boxes, and two sticky notes.',
+    widths: [640, 960, 1440, 1920],
+    sizes: 'calc(100vw - 32px)',
+  },
+  {
+    icon: 'smartphone',
+    title: 'On a phone',
+    body: 'The same app on Android, iPhone and iPad, with your notes on the device, so it works without a connection.',
+    light: phoneLight,
+    dark: phoneDark,
+    alt: 'The Riverbend Garden page on a phone, with a tip about watering and a tab bar at the bottom.',
+    widths: [300, 600, 900],
+    sizes: '60vw',
+    phone: true,
+  },
+] satisfies {
+  icon: IconName;
+  title: string;
+  body: string;
+  light: ImageMetadata;
+  dark: ImageMetadata;
+  alt: string;
+  widths: number[];
+  sizes: string;
+  phone?: boolean;
+}[];
 
 const more = [
   ['Databases', 'Table, board, calendar, list and gallery views, relations, rollups and Notion’s formula language.'],
@@ -121,20 +199,37 @@ const helmVersion = version ? ` \\\n  --version ${version}` : '';
   description="Drusite is an open-source notes app with Notion’s pages and databases. Your notes live on a server you run, and any workspace can be end-to-end encrypted."
 >
   <section class="hero">
-    <div class="wrap hero-text">
-      <Image class="hero-icon" src={iconImg} alt="The Drusite icon: amethyst crystals" width={96} height={96} densities={[1, 2]} loading="eager" />
-      <h1>Notes on your own server</h1>
-      <p class="lede">
-        Drusite is an open-source notes app with Notion’s pages and databases, that keeps your notes on a server you
-        run and can encrypt them end to end.
-      </p>
-      <div class="actions">
-        <a class="button primary" href="#download"><Icon name="download" size={18} />Download</a>
-        <a class="button" href="#self-host">Run a server<Icon name="arrow" size={18} /></a>
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="hero-stage">
+      <HeroScene />
+      <div class="wrap hero-text">
+        <Image class="hero-icon" src={iconImg} alt="The Drusite icon: amethyst crystals" width={96} height={96} densities={[1, 2]} loading="eager" />
+        <h1>
+          <span class="visually-hidden">Notes on your own server</span>
+          <span class="rotator" aria-hidden="true" style={`--n:${words.length}`}>
+            {
+              words.map((w, i) => (
+                <span class="word" style={`--i:${i}`}>
+                  <Icon name={w.icon} size={20} class="word-icon" />
+                  {w.text}
+                </span>
+              ))
+            }
+          </span>
+          <span class="h1-rest" aria-hidden="true">on your own server</span>
+        </h1>
+        <p class="lede">
+          Drusite is an open-source notes app with Notion’s pages and databases, that keeps your notes on a server you
+          run and can encrypt them end to end.
+        </p>
+        <div class="actions">
+          <a class="button primary" href="#download"><Icon name="download" size={18} />Download</a>
+          <a class="button" href="#self-host">Run a server<Icon name="arrow" size={18} /></a>
+        </div>
+        <p class="meta">
+          {version ? <>Version {version}</> : <>Latest release</>} · macOS, Windows, Linux, Android, iOS and the web · AGPL-3.0
+        </p>
       </div>
-      <p class="meta">
-        {version ? <>Version {version}</> : <>Latest release</>} · macOS, Windows, Linux, Android, iOS and the web · AGPL-3.0
-      </p>
     </div>
     <div class="wrap-wide hero-shot">
       <div class="phone hero-phone">
@@ -146,7 +241,7 @@ const helmVersion = version ? ` \\\n  --version ${version}` : '';
           sizes="300px"
         />
       </div>
-      <div class="window hero-desktop">
+      <div class="window hero-desktop tilt">
         <Shot
           light={pageLight}
           dark={pageDark}
@@ -159,13 +254,28 @@ const helmVersion = version ? ` \\\n  --version ${version}` : '';
     </div>
   </section>
 
+  <div class="ticker" aria-label="In short">
+    <ul class="ticker-track">
+      {
+        [0, 1].map((copy) =>
+          traits.map((t) => (
+            <li aria-hidden={copy === 1 ? 'true' : undefined}>
+              <Icon name={t.icon} size={16} />
+              {t.text}
+            </li>
+          )),
+        )
+      }
+    </ul>
+  </div>
+
   <section id="features" class="section">
     <div class="wrap">
       <h2>What sets it apart</h2>
       <ul class="features">
         {
           features.map((f) => (
-            <li class="feature">
+            <li class="feature reveal">
               <span class="feature-icon">
                 <Icon name={f.icon} size={20} />
               </span>
@@ -188,49 +298,40 @@ const helmVersion = version ? ` \\\n  --version ${version}` : '';
     <div class="wrap">
       <h2>Pages, databases and a canvas</h2>
       <p class="section-lede">Every database is a set of pages, with as many views as you like. On a phone, it’s the same app.</p>
-      <div class="gallery">
-        <figure class="g-board">
-          <div class="window">
-            <Shot
-              light={boardLight}
-              dark={boardDark}
-              alt="A database of garden tasks shown as a board, in columns for Not started, In progress and Done."
-              widths={[640, 960, 1440, 1920]}
-              sizes="(min-width: 1120px) 760px, calc(100vw - 32px)"
-            />
-          </div>
-          <figcaption>A database as a board</figcaption>
-        </figure>
-        <figure class="g-phone">
-          <div class="phone">
-            <Shot
-              light={phoneLight}
-              dark={phoneDark}
-              alt="The Riverbend Garden page on a phone, with a tip about watering and a tab bar at the bottom."
-              widths={[300, 600, 900]}
-              sizes="(min-width: 1120px) 300px, 60vw"
-            />
-          </div>
-          <figcaption>On a phone</figcaption>
-        </figure>
-        <figure class="g-canvas">
-          <div class="window">
-            <Shot
-              light={canvasLight}
-              dark={canvasDark}
-              alt="A canvas with a frame of garden beds drawn as coloured boxes, and two sticky notes."
-              widths={[640, 960, 1440, 1920]}
-              sizes="(min-width: 1120px) 760px, calc(100vw - 32px)"
-            />
-          </div>
-          <figcaption>The canvas</figcaption>
-        </figure>
+      <div class="tour">
+        <ol class="tour-steps">
+          {
+            tour.map((t) => (
+              <li class="tour-step">
+                <span class="tour-icon">
+                  <Icon name={t.icon} size={20} />
+                </span>
+                <h3>{t.title}</h3>
+                <p>{t.body}</p>
+                <figure class:list={['tour-inline', t.phone && 'is-phone']}>
+                  <div class={t.phone ? 'phone' : 'window'}>
+                    <Shot light={t.light} dark={t.dark} alt={t.alt} widths={t.widths} sizes={t.sizes} />
+                  </div>
+                </figure>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="tour-stage" aria-hidden="true">
+          {
+            tour.map((t) => (
+              <div class:list={['tour-shot', t.phone ? 'phone' : 'window']}>
+                <Shot light={t.light} dark={t.dark} alt="" widths={t.widths} sizes={t.phone ? '300px' : '(min-width: 1120px) 700px, 60vw'} />
+              </div>
+            ))
+          }
+        </div>
       </div>
       <h3 class="more-title">Also in it</h3>
       <dl class="more-list">
         {
           more.map(([t, d]) => (
-            <div>
+            <div class="reveal">
               <dt>{t}</dt>
               <dd>{d}</dd>
             </div>
@@ -260,7 +361,7 @@ const helmVersion = version ? ` \\\n  --version ${version}` : '';
       <ul class="platforms">
         {
           platforms.map((p) => (
-            <li class="platform">
+            <li class="platform reveal">
               <div class="platform-head">
                 <Icon name={p.icon} size={22} />
                 <h3>{p.name}</h3>
@@ -302,21 +403,21 @@ const helmVersion = version ? ` \\\n  --version ${version}` : '';
         Try it on your own computer in ten minutes, then take it to production.
       </p>
       <div class="hosting">
-        <div class="host-card">
+        <div class="host-card reveal">
           <h3>Docker Compose</h3>
           <p>The server, PostgreSQL and SeaweedFS on one machine.</p>
-          <pre><code>git clone --depth 1 https://github.com/drusitehq/drusite.git
+          <div class="term"><div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span>Terminal</div><pre><code>git clone --depth 1 https://github.com/drusitehq/drusite.git
 cd drusite/deploy/compose
 ./setup.sh
 docker compose up -d
-docker compose run --rm drusite account create you@example.com</code></pre>
+docker compose run --rm drusite account create you@example.com</code></pre></div>
           <a class="more" href={`${DOCS}/self-hosting/quick-start.html`}>Run a server in ten minutes<Icon name="arrow" size={14} /></a>
         </div>
-        <div class="host-card">
+        <div class="host-card reveal">
           <h3>Kubernetes with Helm</h3>
           <p>The chart, with your own database and object store.</p>
-          <pre><code>helm install drusite oci://ghcr.io/drusitehq/charts/drusite{helmVersion} \
-  -n drusite -f values.yaml</code></pre>
+          <div class="term"><div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span>Terminal</div><pre><code>helm install drusite oci://ghcr.io/drusitehq/charts/drusite{helmVersion} \
+  -n drusite -f values.yaml</code></pre></div>
           <a class="more" href={`${DOCS}/self-hosting/helm.html`}>Kubernetes with Helm<Icon name="arrow" size={14} /></a>
         </div>
       </div>
