@@ -1,0 +1,66 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
+// The board in the hero's screenshot, as real cards laid exactly over the pictured ones, so it can
+// be used: lib/board.ts lets the reader drag them, with Motion (https://motion.dev). It is a small
+// copy of the app's own board and its content is the screenshot's. The picture under it has the
+// words for screen readers, so they skip this. Styles are in global.css, under "The hero's board".
+
+const columns = [
+  {
+    name: 'Not started',
+    kind: 'todo',
+    cards: [
+      ['Order seed potatoes', 'December 9, 2026', 'Medium'],
+      ['Repaint the plot numbers', 'December 15, 2026', 'Low'],
+      ['Watering rota for May', 'December 11, 2026', 'Medium'],
+      ['Ask the library about the rain barrel', 'December 18, 2026', 'Low'],
+    ],
+  },
+  {
+    name: 'In progress',
+    kind: 'doing',
+    cards: [
+      ['Map the new beds along the south fence', 'December 4, 2026', 'High'],
+      ['Print flyers for the seed swap', 'December 6, 2026', 'Medium'],
+    ],
+  },
+  {
+    name: 'Done',
+    kind: 'done',
+    cards: [
+      ['Fix the shed door', 'November 27, 2026', 'High'],
+      ['Order compost and wood chips', 'November 24, 2026', 'Medium'],
+      ['Clear the leaves off the paths', 'November 29, 2026', 'Low'],
+    ],
+  },
+];
+---
+
+<div class="board" aria-hidden="true" data-board>
+  {
+    columns.map((c) => (
+      <div class:list={['board-col', c.kind]} data-column={c.kind}>
+        <div class="board-head">
+          <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></svg>
+          <span class="board-status">{c.name}</span>
+          <span class="board-count">{c.cards.length}</span>
+        </div>
+        {c.cards.map(([title, date, priority]) => (
+          <div class="board-card">
+            <b>{title}</b>
+            <span>{date}</span>
+            <i class={priority.toLowerCase()}>{priority}</i>
+          </div>
+        ))}
+        <div class="board-new"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></svg>New</div>
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  import { board } from '../lib/board';
+
+  document.querySelectorAll<HTMLElement>('[data-board]').forEach(board);
+</script>

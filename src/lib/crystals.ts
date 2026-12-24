@@ -63,7 +63,7 @@ const closed = (ps: Vec2[]) => `M${ps.map(point).join('L')}Z`;
 const line = (a: Vec2, b: Vec2) => `M${point(a)}L${point(b)}`;
 const cross = (o: Vec2, a: Vec2, b: Vec2) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
 
-function hull(points: Vec2[]): Vec2[] {
+export function hull(points: Vec2[]): Vec2[] {
   const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const half = (ps: Vec2[]) => {
     const out: Vec2[] = [];

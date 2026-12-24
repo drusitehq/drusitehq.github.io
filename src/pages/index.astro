@@ -5,6 +5,10 @@ import Icon, { type IconName } from '../components/Icon.astro';
 import Shot from '../components/Shot.astro';
 import Figure from '../components/Figure.astro';
 import Crystals from '../components/Crystals.astro';
+import Bed from '../components/Bed.astro';
+import Board from '../components/Board.astro';
+import Recipe from '../components/Recipe.astro';
+import Logo, { type LogoName } from '../components/Logo.astro';
 import type { ImageMetadata } from 'astro';
 import pageLight from '../assets/screens/page-light.webp';
 import pageDark from '../assets/screens/page-dark.webp';
@@ -14,6 +18,7 @@ import canvasLight from '../assets/screens/canvas-light.webp';
 import canvasDark from '../assets/screens/canvas-dark.webp';
 import phoneLight from '../assets/screens/phone-light.webp';
 import phoneDark from '../assets/screens/phone-dark.webp';
+import { detect, type System } from '../lib/system';
 import { latestRelease, formatSize, RELEASES_URL, REPO, type AssetKey } from '../lib/release';
 
 const DOCS = 'https://docs.drusite.dev';
@@ -23,11 +28,22 @@ const released = release
   ? release.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
   : undefined;
 
-function file(key: AssetKey, label: string) {
+interface Download {
+  label: string;
+  href: string;
+  /** Its size, or where the link goes when there's no release to read. */
+  detail: string;
+  title?: string;
+  logo?: LogoName;
+  /** What to do once it has downloaded, from the docs' Install page. */
+  next?: string;
+}
+
+function file(key: AssetKey, label: string, next: string, logo?: LogoName): Download {
   const a = release?.assets[key];
   return a
-    ? { label, href: a.url, detail: formatSize(a.size), title: a.name }
-    : { label, href: RELEASES_URL, detail: 'Releases page', title: undefined };
+    ? { label, href: a.url, detail: formatSize(a.size), title: a.name, logo, next }
+    : { label, href: RELEASES_URL, detail: 'Releases page', logo };
 }
 
 // The band that scrolls under the hero.
@@ -47,19 +63,19 @@ const lead: { figure: 'cabinet' | 'vault' | 'relay'; title: string; body: string
   {
     figure: 'cabinet',
     title: 'Your notes, on your server',
-    body: 'Your devices sync through a server you run, and your notes are kept there and on your own devices, nowhere else. Each device has a full, encrypted copy that works offline and merges edits from anyone without conflicts.',
+    body: 'Your notes live on your server and your devices, nowhere else. Each device keeps a full, encrypted copy that works offline and merges edits without conflicts.',
     link: { href: `${DOCS}/self-hosting/`, text: 'Self-hosting' },
   },
   {
     figure: 'vault',
     title: 'End-to-end encryption, if you want it',
-    body: 'Any workspace can be end-to-end encrypted. Then only your devices and the people you share it with can read it, and the server stores what it can’t read.',
+    body: 'Encrypt any workspace so that only you and the people you share it with can read it. Your server can’t.',
     link: { href: `${DOCS}/using/encryption.html`, text: 'Encrypted workspaces' },
   },
   {
     figure: 'relay',
     title: 'Agents over MCP',
-    body: 'Claude Code, Codex or any other MCP client can read and edit your notes through your server’s /mcp, with the permissions you give it. Agents never delete anything for good, and every change they make can be undone.',
+    body: 'Claude Code, Codex or any MCP client can read and edit your notes, with the permissions you give it. Every change can be undone.',
     link: { href: `${DOCS}/using/agents.html`, text: 'Agents and MCP' },
   },
 ];
@@ -67,17 +83,17 @@ const lead: { figure: 'cabinet' | 'vault' | 'relay'; title: string; body: string
 const features: { title: string; body: string; link: { href: string; text: string } }[] = [
   {
     title: 'Import from Notion',
-    body: 'Bring a workspace across from a Notion export, with its pages, databases and images. Importing through Notion’s API keeps property types, formulas, rollups and relations too.',
+    body: 'Pages, databases and images from an export. Through Notion’s API, formulas, rollups and relations too.',
     link: { href: `${DOCS}/using/import.html`, text: 'Importing from Notion' },
   },
   {
     title: 'Desktop, mobile and web',
-    body: 'One app for macOS, Windows, Linux, Android, iPhone and iPad, and the same app in a browser, served by your server.',
+    body: 'The same app on macOS, Windows, Linux, Android, iPhone, iPad and in a browser.',
     link: { href: `${DOCS}/using/install.html`, text: 'Installing' },
   },
   {
     title: 'Open source',
-    body: 'Licensed AGPL-3.0-or-later, with no contributor licence agreement. The security design is published, and every release lists its files’ checksums.',
+    body: 'AGPL-3.0, no contributor licence agreement, and a published security design.',
     link: { href: `https://github.com/${REPO}`, text: 'Source code' },
   },
 ];
@@ -86,7 +102,7 @@ const features: { title: string; body: string; link: { href: string; text: strin
 const tour = [
   {
     title: 'Pages',
-    body: 'Headings, to-dos, callouts, toggles, columns, code and formulas, with a slash menu for all of it. Edits from every device and everyone you share with merge without conflicts.',
+    body: 'Headings, to-dos, callouts, toggles, columns, code and formulas, with a slash menu for all of it.',
     light: pageLight,
     dark: pageDark,
     alt: 'A page in Drusite: a sidebar of pages on the left, and a page called Riverbend Garden with a tip about watering and a checklist of spring tasks.',
@@ -95,7 +111,7 @@ const tour = [
   },
   {
     title: 'Databases',
-    body: 'Every database is a set of pages, with as many table, board, calendar, list and gallery views as you like, relations, rollups and Notion’s formula language.',
+    body: 'Table, board, calendar, list and gallery views, with relations, rollups and Notion’s formula language.',
     light: boardLight,
     dark: boardDark,
     alt: 'A database of garden tasks shown as a board, in columns for Not started, In progress and Done.',
@@ -104,7 +120,7 @@ const tour = [
   },
   {
     title: 'A canvas',
-    body: 'A whiteboard for sticky notes, shapes, frames and your pages, to plan things out before you write them down.',
+    body: 'A whiteboard for sticky notes, shapes, frames and your pages.',
     light: canvasLight,
     dark: canvasDark,
     alt: 'A canvas with a frame of garden beds drawn as coloured boxes, and two sticky notes.',
@@ -113,7 +129,7 @@ const tour = [
   },
   {
     title: 'On a phone',
-    body: 'The same app on Android, iPhone and iPad, with your notes on the device, so it works without a connection.',
+    body: 'The same app, with your notes on the device.',
     light: phoneLight,
     dark: phoneDark,
     alt: 'The Riverbend Garden page on a phone, with a tip about watering and a tab bar at the bottom.',
@@ -133,50 +149,89 @@ const tour = [
 }[];
 
 const more = [
-  ['Sharing', 'Workspaces with owners, editors, viewers and guests, and private pages. Share a page with people or groups, and give roles by your sign-in provider’s groups, kept current over SCIM.'],
-  ['Version history', 'Every version of every page, kept on the server and your devices, and any of them restored.'],
-  ['Search and Ask', 'Search by meaning and ask questions of your notes, with any AI provider or your own models. Drusite works fully without AI.'],
-  ['Meeting notes', 'Record or upload a meeting, and get a summary, decisions, action items and the transcript.'],
-  ['Journal', 'A page for every day, kept beside the rest of your notes.'],
-  ['Publish to the web', 'Publish a page as a read-only web page, or a set of pages as a small site.'],
-  ['A Markdown folder', 'On a desktop, keep your pages as plain Markdown files, in step both ways.'],
+  ['Sharing', 'Share pages or whole workspaces with people and groups, with roles from your sign-in provider over SCIM.'],
+  ['Version history', 'Every version of every page, any of them restored.'],
+  ['Search and Ask', 'Search by meaning and ask questions of your notes, with any AI provider or your own models. AI is optional.'],
+  ['Meeting notes', 'A recording becomes a summary, decisions, action items and a transcript.'],
+  ['Journal', 'A page for every day.'],
+  ['Publish to the web', 'One page, or a set of them as a small site.'],
+  ['A Markdown folder', 'Your pages as plain Markdown files on your computer, in step both ways.'],
 ] as const;
 
+// The ids are what lib/system.ts calls the reader's system.
 const platforms: {
-  icon: IconName;
+  id: System | 'web';
+  logo?: LogoName;
   name: string;
   note: string;
-  files?: ReturnType<typeof file>[];
-  text?: string;
-  href?: string;
+  /** How the hero's button puts it. */
+  get?: string;
+  figure: 'laptop' | 'phone';
+  files: Download[];
 }[] = [
-  { icon: 'laptop', name: 'macOS', note: 'macOS 12.3 or newer, Apple silicon and Intel', files: [file('dmg', '.dmg')] },
-  { icon: 'monitor', name: 'Windows', note: 'Windows 10 and 11, x64', files: [file('exe', 'Installer')] },
   {
-    icon: 'terminal',
+    id: 'mac',
+    logo: 'apple',
+    name: 'macOS',
+    note: '12.3 or newer, Apple silicon and Intel',
+    get: 'Download for macOS',
+    figure: 'laptop',
+    files: [file('dmg', 'Download .dmg', 'Open the .dmg and drag Drusite to Applications.')],
+  },
+  {
+    id: 'windows',
+    logo: 'windows',
+    name: 'Windows',
+    note: '10 and 11, x64',
+    get: 'Download for Windows',
+    figure: 'laptop',
+    files: [
+      file('exe', 'Download installer', 'Run the installer. If Windows says it protected your PC, choose More info, then Run anyway.'),
+    ],
+  },
+  {
+    id: 'linux',
+    logo: 'linux',
     name: 'Linux',
-    note: 'x86_64: any distribution, or a package for yours',
-    files: [file('appimage', 'AppImage'), file('deb', '.deb'), file('rpm', '.rpm'), file('arch', 'Arch')],
+    note: 'x86_64',
+    get: 'Download for Linux',
+    figure: 'laptop',
+    files: [
+      file('appimage', 'AppImage', 'Make the AppImage executable, then run it.', 'appimage'),
+      file('deb', 'Debian, Ubuntu', 'Install it with sudo apt install and the file’s path.', 'debian'),
+      file('rpm', 'Fedora, openSUSE', 'Install it with sudo dnf install, or zypper install, and the file’s path.', 'fedora'),
+      file('arch', 'Arch', 'Install it with sudo pacman -U and the file’s path.', 'arch'),
+    ],
   },
-  { icon: 'smartphone', name: 'Android', note: 'arm64', files: [file('apk', '.apk')] },
   {
-    icon: 'tablet',
+    id: 'android',
+    logo: 'android',
+    name: 'Android',
+    note: 'arm64',
+    get: 'Download for Android',
+    figure: 'phone',
+    files: [file('apk', 'Download .apk', 'Open the .apk. The first time, Android asks you to allow installs from your browser.')],
+  },
+  {
+    id: 'ios',
+    logo: 'apple',
     name: 'iPhone and iPad',
-    note: 'Published through Apple’s TestFlight',
-    text: 'How to install',
-    href: `${DOCS}/using/install.html#iphone-and-ipad`,
+    note: 'Through TestFlight',
+    get: 'Get it for iPhone and iPad',
+    figure: 'phone',
+    files: [{ label: 'How to install', href: `${DOCS}/using/install.html#iphone-and-ipad`, detail: '' }],
   },
   {
-    icon: 'globe',
+    id: 'web',
     name: 'Browser',
-    note: 'The full app, served by your server: open its address',
-    text: 'The web app',
-    href: `${DOCS}/self-hosting/web-app.html`,
+    note: 'Served by your server',
+    figure: 'laptop',
+    files: [{ label: 'The web app', href: `${DOCS}/self-hosting/web-app.html`, detail: '' }],
   },
 ];
 
 const version = release?.version;
-const helmVersion = version ? ` \\\n  --version ${version}` : '';
+const helmVersion = version ? [`  --version ${version} \\`] : [];
 ---
 
 <Base
@@ -184,19 +239,51 @@ const helmVersion = version ? ` \\\n  --version ${version}` : '';
   description="Drusite is an open-source notes app with Notion’s pages and databases. Your notes live on a server you run, and any workspace can be end-to-end encrypted."
 >
   <section class="hero">
+    <Bed />
     <div class="hero-inner">
       <div class="hero-text">
         <h1>Notes on your own server</h1>
         <p class="lede">
-          Drusite is an open-source notes app with Notion’s pages and databases, that keeps your notes on a server you
-          run and can encrypt them end to end.
+          Open-source notes with Notion’s pages and databases, end-to-end encrypted if you want it.
         </p>
-        <div class="actions">
-          <a class="button primary" href="#download"><Icon name="download" size={18} />Download</a>
-          <a class="button" href="#self-host">Run a server<Icon name="arrow" size={18} /></a>
+        <div class="actions" data-actions>
+          <a class="button primary" href="#download" data-get="any"><Icon name="download" size={18} />Download</a>
+          {
+            platforms.map(
+              (p) =>
+                p.get && (
+                  <a class="button primary" href={p.files[0].href} title={p.files[0].title} data-get={p.id} data-next={p.files[0].next} hidden>
+                    {p.logo && <Logo name={p.logo} size={18} />}
+                    {p.get}
+                    <Icon name={p.id === 'ios' ? 'arrow' : 'download'} size={18} />
+                  </a>
+                ),
+            )
+          }
+          <a class="button all" href="#download">
+            <span class="all-logos" aria-hidden="true">
+              <span data-logo="mac"><Logo name="apple" size={16} /></span>
+              <span data-logo="windows"><Logo name="windows" size={14} /></span>
+              <span data-logo="linux"><Logo name="linux" size={16} /></span>
+              <span data-logo="android"><Logo name="android" size={16} /></span>
+            </span>
+            All downloads
+          </a>
         </div>
-        <p class="meta">
-          {version ? <>Version {version}</> : <>The latest release</>} for macOS, Windows, Linux, Android, iOS and the web
+        <script is:inline define:vars={{ source: detect.toString() }}>
+          // Before the first paint, so the button never changes under the reader. Without a system it
+          // knows, or without JavaScript, the button leads to all the downloads.
+          const system = new Function(`return (${source})(navigator)`)();
+          const button = system && document.querySelector(`[data-get="${system}"]`);
+          if (button) {
+            document.documentElement.dataset.system = system;
+            document.querySelector('[data-get="any"]').hidden = true;
+            button.hidden = false;
+          }
+        </script>
+        <p class="meta" data-status aria-live="polite">
+          {version && <span>Version {version}</span>}
+          <a href="#self-host">Run your own server</a>
         </p>
       </div>
       <div class="phone hero-phone">
@@ -209,14 +296,17 @@ const helmVersion = version ? ` \\\n  --version ${version}` : '';
         />
       </div>
       <div class="window hero-desktop">
-        <Shot
-          light={boardLight}
-          dark={boardDark}
-          alt="A database of garden tasks in Drusite, shown as a board in columns for Not started, In progress and Done, with a sidebar of pages on the left."
-          widths={[960, 1440, 1920, 2880]}
-          sizes="1000px"
-          eager
-        />
+        <div class="hero-app">
+          <Shot
+            light={boardLight}
+            dark={boardDark}
+            alt="A database of garden tasks in Drusite, shown as a board in columns for Not started, In progress and Done, with a sidebar of pages on the left."
+            widths={[960, 1440, 1920, 2880]}
+            sizes="1000px"
+            eager
+          />
+          <Board />
+        </div>
       </div>
     </div>
   </section>
@@ -224,9 +314,9 @@ const helmVersion = version ? ` \\\n  --version ${version}` : '';
   <div class="ticker" aria-label="In short">
     <ul class="ticker-track">
       {
-        [0, 1].map((copy) =>
+        [0, 1, 2, 3].map((copy) =>
           traits.map((t) => (
-            <li aria-hidden={copy === 1 ? 'true' : undefined}>
+            <li aria-hidden={copy > 0 ? 'true' : undefined}>
               <Icon name={t.icon} size={16} />
               {t.text}
             </li>
@@ -325,7 +415,7 @@ const helmVersion = version ? ` \\\n  --version ${version}` : '';
         {
           release ? (
             <>
-              Drusite {release.version}, released {released}.{' '}
+              Version {release.version}, {released}.{' '}
               <a href={release.url}>Release notes</a>
             </>
           ) : (
@@ -335,40 +425,51 @@ const helmVersion = version ? ` \\\n  --version ${version}` : '';
           )
         }
       </p>
-      <ul class="platforms">
+      <ul class="platforms" data-platforms>
         {
           platforms.map((p) => (
-            <li class="platform">
-              <div class="platform-head">
-                <Icon name={p.icon} size={22} />
+            <li class:list={['platform', p.id]} id={`get-${p.id}`} data-platform={p.id}>
+              <div class="platform-body">
+                <span class="platform-logo">{p.logo ? <Logo name={p.logo} size={40} /> : <Icon name="globe" size={40} />}</span>
                 <h3>{p.name}</h3>
+                <p data-status aria-live="polite">{p.note}</p>
+                <div class="files">
+                  {p.files.map((f) => (
+                    <a class="file" href={f.href} title={f.title} data-next={f.next}>
+                      {f.logo && <Logo name={f.logo} size={18} />}
+                      <span class="file-name">{f.label}</span>
+                      {f.detail && <span class="size">{f.detail}</span>}
+                      <Icon name={f.next || !release ? 'download' : 'arrow'} size={16} />
+                    </a>
+                  ))}
+                </div>
               </div>
-              <p>{p.note}</p>
-              <div class="files">
-                {p.files?.map((f) => (
-                  <a class="file" href={f.href} title={f.title}>
-                    <Icon name="download" size={16} />
-                    <span>{f.label}</span>
-                    <span class="size">{f.detail}</span>
-                  </a>
-                ))}
-                {p.href && (
-                  <a class="file" href={p.href}>
-                    <span>{p.text}</span>
-                    <Icon name="arrow" size={16} />
-                  </a>
-                )}
-              </div>
+              <Figure name={p.figure} />
             </li>
           ))
         }
       </ul>
-      <p class="fineprint">
-        The apps check for updates themselves. Check files against the release’s{' '}
-        <a href={release?.assets.sums?.url ?? RELEASES_URL}>SHA256SUMS</a>. <a href={`${DOCS}/using/install.html`}
-          >Installing</a
-        > has the details for each platform, and <a href={`https://github.com/${REPO}/releases`}>every release</a> is on GitHub.
-      </p>
+      <script is:inline>
+        // The reader's own system comes first, and gets the most room.
+        {
+          const mine = document.querySelector(`[data-platform="${document.documentElement.dataset.system}"]`);
+          if (mine) {
+            mine.classList.add('mine');
+            mine.parentElement.classList.add('known');
+            mine.parentElement.prepend(mine);
+          }
+        }
+      </script>
+      <script>
+        import { downloads } from '../lib/downloads';
+
+        downloads();
+      </script>
+      <ul class="links">
+        <li><a href={`${DOCS}/using/install.html`}>Install guide</a></li>
+        <li><a href={release?.assets.sums?.url ?? RELEASES_URL}>Checksums</a></li>
+        <li><a href={`https://github.com/${REPO}/releases`}>All releases</a></li>
+      </ul>
     </div>
   </section>
 
@@ -376,33 +477,65 @@ const helmVersion = version ? ` \\\n  --version ${version}` : '';
     <div class="wrap">
       <h2>Run your own server</h2>
       <p class="section-lede">
-        The apps sync through a server you run: one Rust program, with PostgreSQL and pgvector, and any S3-compatible store.
-        Try it on your own computer in ten minutes, then take it to production.
+        Up and running in ten minutes.
       </p>
+      <ul class="made-of">
+        <li><Logo name="rust" size={28} />One Rust program</li>
+        <li><Logo name="postgresql" size={28} />PostgreSQL with pgvector</li>
+        <li><Icon name="database" size={28} />Any S3-compatible store</li>
+      </ul>
       <div class="hosting">
-        <div class="host-card">
-          <h3>Docker Compose</h3>
-          <p>The server, PostgreSQL and SeaweedFS on one machine.</p>
-          <pre><code>git clone --depth 1 https://github.com/drusitehq/drusite.git
-cd drusite/deploy/compose
-./setup.sh
-docker compose up -d
-docker compose run --rm drusite account create you@example.com</code></pre>
-          <a class="more" href={`${DOCS}/self-hosting/quick-start.html`}>Run a server in ten minutes<Icon name="arrow" size={14} /></a>
-        </div>
-        <div class="host-card">
-          <h3>Kubernetes with Helm</h3>
-          <p>The chart, with your own database and object store.</p>
-          <pre><code>helm install drusite oci://ghcr.io/drusitehq/charts/drusite{helmVersion} \
-  -n drusite -f values.yaml</code></pre>
-          <a class="more" href={`${DOCS}/self-hosting/helm.html`}>Kubernetes with Helm<Icon name="arrow" size={14} /></a>
-        </div>
+        <Recipe
+          logos={['docker']}
+          title="Docker Compose"
+          note="Everything on one machine."
+          whole
+          steps={[
+            {
+              title: 'Get the Compose files',
+              commands: ['git clone --depth 1 \\', '  https://github.com/drusitehq/drusite.git', 'cd drusite/deploy/compose'],
+            },
+            { title: 'Make the secrets', commands: ['./setup.sh'] },
+            { title: 'Start it', commands: ['docker compose up -d'] },
+            {
+              title: 'Make your account',
+              commands: ['docker compose run --rm drusite \\', '  account create you@example.com'],
+            },
+          ]}
+          guide={{ href: `${DOCS}/self-hosting/quick-start.html`, text: 'Docker guide' }}
+        />
+        <Recipe
+          logos={['kubernetes', 'helm']}
+          title="Kubernetes with Helm"
+          note="With your own database and object store."
+          steps={[
+            { title: 'Make a namespace', commands: ['kubectl create namespace drusite'] },
+            {
+              title: 'Write its Secret and values.yaml',
+              link: { href: `${DOCS}/self-hosting/helm.html`, text: 'What goes in them' },
+            },
+            {
+              title: 'Install the chart',
+              commands: ['helm install drusite \\', '  oci://ghcr.io/drusitehq/charts/drusite \\', ...helmVersion, '  -n drusite -f values.yaml'],
+            },
+            {
+              title: 'Make your account',
+              commands: ['kubectl -n drusite exec deploy/drusite -- \\', '  drusite-server account create you@example.com'],
+            },
+          ]}
+          guide={{ href: `${DOCS}/self-hosting/helm.html`, text: 'Helm guide' }}
+        />
       </div>
+      <p class="visually-hidden" aria-live="polite" data-copied></p>
+      <script>
+        import { copying } from '../lib/copy';
+
+        copying(document.querySelector('[data-copied]')!);
+      </script>
       <div class="closing">
-        <p class="fineprint">
-          <a href={`${DOCS}/self-hosting/`}>Self-hosting</a> covers the rest: HTTPS, single sign-on, email, AI providers,
-          backups and upgrades.
-        </p>
+        <ul class="links">
+          <li><a href={`${DOCS}/self-hosting/`}>Self-hosting guide</a></li>
+        </ul>
         <Crystals />
       </div>
     </div>

@@ -7,7 +7,7 @@
 // JavaScript its space closes up. Its colours are in global.css, under "Line drawings".
 
 interface Props {
-  name: 'cabinet' | 'vault' | 'relay';
+  name: 'cabinet' | 'vault' | 'relay' | 'laptop' | 'phone';
 }
 
 const { name } = Astro.props;
@@ -16,13 +16,15 @@ const { name } = Astro.props;
 <div class="figure" aria-hidden="true"><div data-figure={name}></div></div>
 
 <script>
-  import { cabinet, relay, vault } from '@lucasmarkes/hairline';
+  import { cabinet, laptop, phone, relay, vault } from '@lucasmarkes/hairline';
 
-  const figures = { cabinet, relay, vault };
+  const figures = { cabinet, laptop, phone, relay, vault };
   // Where there is no pointer to answer, a drawing on screen shows what it does by itself.
   const play = matchMedia('(hover: none)').matches;
 
   document.querySelectorAll<HTMLElement>('[data-figure]').forEach((el) => {
+    // Each download has one, but only the reader's own system shows it.
+    if (!el.offsetParent) return;
     figures[el.dataset.figure as keyof typeof figures](el, { play, intensity: 0.6 });
   });
 </script>
