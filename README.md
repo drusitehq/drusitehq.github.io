@@ -4,10 +4,11 @@ The website for [Drusite](https://github.com/drusitehq/drusite), served at
 [drusite.dev](https://drusite.dev) by GitHub Pages. The documentation is a separate site,
 [docs.drusite.dev](https://docs.drusite.dev), built from the `docs/` folder of the app's repository.
 
-One page, built with [Astro](https://astro.build) as static HTML and CSS: no client JavaScript,
-analytics, cookies or web fonts. Its motion (the hero's live windows and cycling headline, the band
-under it, the screenshot tour and the cards rising in) is CSS animations, scroll-driven where the
-browser has them, and stands still for readers who ask for reduced motion.
+One page, built with [Astro](https://astro.build) as static HTML and CSS: no analytics, cookies or
+web fonts, and nothing loaded from another site. The only JavaScript is for the line drawings, which
+answer the pointer; without it the page reads the same. The band under the hero and the screenshot
+tour are CSS animations, scroll-driven where the browser has them, and everything stands still for
+readers who ask for reduced motion.
 
 ## Working on it
 
@@ -22,7 +23,8 @@ npm run preview   # serves dist/
 |---|---|
 | The page | `src/pages/index.astro` |
 | Header, footer, `<head>` | `src/layouts/Base.astro` |
-| The live windows around the hero | `src/components/HeroScene.astro`, styled under "Motion" in `global.css` |
+| The drawings beside the features | `src/components/Figure.astro`, from [Hairline](https://hairline.lucasmarkes.com) |
+| The crystals above the footer | `src/components/Crystals.astro`, drawn by `src/lib/crystals.ts` |
 | Styles | `src/styles/global.css`, with the app's colour tokens (`ui/src/styles/tokens.css` in the app) |
 | Download links | `src/lib/release.ts` |
 | Screenshots | `src/assets/screens/`, a light and a dark one of each |
@@ -47,4 +49,5 @@ the system in light mode and once in dark. Keep real notes, names and addresses 
 ## Licence
 
 [AGPL-3.0-or-later](LICENSE), like the app. The icons are from [Lucide](https://lucide.dev)
-(ISC); the notice is in `src/components/Icon.astro`.
+(ISC); the notice is in `src/components/Icon.astro`. The drawings beside the features are from
+[Hairline](https://github.com/lucasmarkes/hairline) (MIT); the notice is in `public/third-party.txt`.

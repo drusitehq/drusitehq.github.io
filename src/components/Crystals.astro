@@ -1,0 +1,113 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
+// The amethyst as a line drawing. The build draws it at rest, so it is there without JavaScript;
+// with it, the crystals come up out of the rock the first time they are seen, as in the app's
+// splash screen, and grow towards the pointer. They hold still for readers who ask for less motion.
+// It is decoration, so screen readers skip it. The strokes are in global.css, under "Line drawings".
+
+import { BACK, BED, CRYSTALS, FRONT, MIDDLE, TALLEST, VIEW, crystal, type Solid } from '../lib/crystals';
+
+const rock = (solid: Solid) => ({ solid, kind: 'rock' });
+const grown = CRYSTALS.map((_, i) => ({ solid: crystal(i), kind: i === TALLEST ? 'crystal lit' : 'crystal' }));
+---
+
+<svg class="crystals" viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} aria-hidden="true" data-crystals>
+  {
+    [...BED.map(rock), ...grown.slice(0, BACK), ...MIDDLE.map(rock), ...grown.slice(BACK), ...FRONT.map(rock)].map(
+      ({ solid, kind }) => (
+        <g class={kind}>
+          <path class="outline" d={solid.outline} />
+          <path class="edges" d={solid.edges} />
+        </g>
+      ),
+    )
+  }
+</svg>
+
+<script>
+  import { CRYSTALS, GROWN, TALLEST, VIEW, crystal, middle } from '../lib/crystals';
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function grow(svg: SVGSVGElement) {
+    const parts = [...svg.querySelectorAll('.crystal')].map((el, i) => ({
+      el,
+      outline: el.querySelector('.outline')!,
+      edges: el.querySelector('.edges')!,
+      x: middle(i),
+      length: 1,
+      speed: 0,
+      target: 1,
+    }));
+    let frame = 0;
+    let last = 0;
+
+    // One spring for each crystal; the loop stops when they have all settled.
+    function tick(now: number) {
+      const dt = Math.min(0.032, (now - last) / 1000 || 0.016);
+      last = now;
+      let moving = false;
+      parts.forEach((p, i) => {
+        if (p.length === p.target && p.speed === 0) return;
+        p.speed += (100 * (p.target - p.length) - 18 * p.speed) * dt;
+        p.length += p.speed * dt;
+        if (Math.abs(p.target - p.length) < 0.0005 && Math.abs(p.speed) < 0.005) {
+          p.length = p.target;
+          p.speed = 0;
+        } else moving = true;
+        const s = crystal(i, p.length);
+        p.outline.setAttribute('d', s.outline);
+        p.edges.setAttribute('d', s.edges);
+      });
+      frame = moving ? requestAnimationFrame(tick) : 0;
+    }
+
+    function wake() {
+      if (frame) return;
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+
+    function light(chosen: number) {
+      parts.forEach((p, i) => p.el.classList.toggle('lit', i === chosen));
+    }
+
+    function rest() {
+      parts.forEach((p) => (p.target = 1));
+      light(TALLEST);
+      wake();
+    }
+
+    svg.addEventListener('pointermove', (e) => {
+      if (still.matches) return;
+      const box = svg.getBoundingClientRect();
+      const x = ((e.clientX - box.left) / box.width) * VIEW.width;
+      const near = parts.map((p) => Math.exp(-(((x - p.x) / 38) ** 2)));
+      parts.forEach((p, i) => (p.target = 0.92 + (GROWN - 0.92) * near[i]));
+      light(near.indexOf(Math.max(...near)));
+      wake();
+    });
+    svg.addEventListener('pointerleave', rest);
+    svg.addEventListener('pointercancel', rest);
+
+    // The first time it is seen, it grows from the rock. It is only set back while out of view.
+    if (still.matches || svg.getBoundingClientRect().top < innerHeight) return;
+    parts.forEach((p, i) => {
+      p.length = p.target = Math.min(1, 26 / CRYSTALS[i].length + 0.12);
+      const s = crystal(i, p.length);
+      p.outline.setAttribute('d', s.outline);
+      p.edges.setAttribute('d', s.edges);
+    });
+    new IntersectionObserver(
+      (entries, observer) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        observer.disconnect();
+        parts.forEach((p, i) => setTimeout(() => { p.target = 1; wake(); }, Math.abs(i - TALLEST) * 80));
+      },
+      { threshold: 0.4 },
+    ).observe(svg);
+  }
+
+  document.querySelectorAll<SVGSVGElement>('[data-crystals]').forEach(grow);
+</script>

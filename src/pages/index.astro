@@ -3,10 +3,9 @@
 import Base from '../layouts/Base.astro';
 import Icon, { type IconName } from '../components/Icon.astro';
 import Shot from '../components/Shot.astro';
-import HeroScene from '../components/HeroScene.astro';
-import { Image } from 'astro:assets';
+import Figure from '../components/Figure.astro';
+import Crystals from '../components/Crystals.astro';
 import type { ImageMetadata } from 'astro';
-import iconImg from '../assets/icon.png';
 import pageLight from '../assets/screens/page-light.webp';
 import pageDark from '../assets/screens/page-dark.webp';
 import boardLight from '../assets/screens/board-light.webp';
@@ -31,15 +30,6 @@ function file(key: AssetKey, label: string) {
     : { label, href: RELEASES_URL, detail: 'Releases page', title: undefined };
 }
 
-// The hero's headline cycles through these; screen readers and search engines read "Notes on your own server".
-const words: { icon: IconName; text: string }[] = [
-  { icon: 'file', text: 'Notes' },
-  { icon: 'table', text: 'Databases' },
-  { icon: 'shapes', text: 'Canvases' },
-  { icon: 'book', text: 'Journals' },
-  { icon: 'mic', text: 'Meeting notes' },
-];
-
 // The band that scrolls under the hero.
 const traits: { icon: IconName; text: string }[] = [
   { icon: 'server', text: 'On a server you run' },
@@ -52,39 +42,40 @@ const traits: { icon: IconName; text: string }[] = [
   { icon: 'code', text: 'AGPL-3.0, no CLA' },
 ];
 
-const features: { icon: IconName; title: string; body: string; link?: { href: string; text: string } }[] = [
+// The three that matter most, each with a drawing. The first is the widest.
+const lead: { figure: 'cabinet' | 'vault' | 'relay'; title: string; body: string; link: { href: string; text: string } }[] = [
   {
-    icon: 'server',
+    figure: 'cabinet',
     title: 'Your notes, on your server',
     body: 'Your devices sync through a server you run, and your notes are kept there and on your own devices, nowhere else. Each device has a full, encrypted copy that works offline and merges edits from anyone without conflicts.',
     link: { href: `${DOCS}/self-hosting/`, text: 'Self-hosting' },
   },
   {
-    icon: 'lock',
+    figure: 'vault',
     title: 'End-to-end encryption, if you want it',
     body: 'Any workspace can be end-to-end encrypted. Then only your devices and the people you share it with can read it, and the server stores what it can’t read.',
     link: { href: `${DOCS}/using/encryption.html`, text: 'Encrypted workspaces' },
   },
   {
-    icon: 'bot',
+    figure: 'relay',
     title: 'Agents over MCP',
     body: 'Claude Code, Codex or any other MCP client can read and edit your notes through your server’s /mcp, with the permissions you give it. Agents never delete anything for good, and every change they make can be undone.',
     link: { href: `${DOCS}/using/agents.html`, text: 'Agents and MCP' },
   },
+];
+
+const features: { title: string; body: string; link: { href: string; text: string } }[] = [
   {
-    icon: 'import',
     title: 'Import from Notion',
     body: 'Bring a workspace across from a Notion export, with its pages, databases and images. Importing through Notion’s API keeps property types, formulas, rollups and relations too.',
     link: { href: `${DOCS}/using/import.html`, text: 'Importing from Notion' },
   },
   {
-    icon: 'devices',
     title: 'Desktop, mobile and web',
     body: 'One app for macOS, Windows, Linux, Android, iPhone and iPad, and the same app in a browser, served by your server.',
     link: { href: `${DOCS}/using/install.html`, text: 'Installing' },
   },
   {
-    icon: 'code',
     title: 'Open source',
     body: 'Licensed AGPL-3.0-or-later, with no contributor licence agreement. The security design is published, and every release lists its files’ checksums.',
     link: { href: `https://github.com/${REPO}`, text: 'Source code' },
@@ -94,7 +85,6 @@ const features: { icon: IconName; title: string; body: string; link?: { href: st
 // The screenshots section: as you scroll past each step, the screenshot beside it changes.
 const tour = [
   {
-    icon: 'file',
     title: 'Pages',
     body: 'Headings, to-dos, callouts, toggles, columns, code and formulas, with a slash menu for all of it. Edits from every device and everyone you share with merge without conflicts.',
     light: pageLight,
@@ -104,9 +94,8 @@ const tour = [
     sizes: 'calc(100vw - 32px)',
   },
   {
-    icon: 'table',
     title: 'Databases',
-    body: 'Every database is a set of pages, with as many views as you like: table, board, calendar, list and gallery.',
+    body: 'Every database is a set of pages, with as many table, board, calendar, list and gallery views as you like, relations, rollups and Notion’s formula language.',
     light: boardLight,
     dark: boardDark,
     alt: 'A database of garden tasks shown as a board, in columns for Not started, In progress and Done.',
@@ -114,7 +103,6 @@ const tour = [
     sizes: 'calc(100vw - 32px)',
   },
   {
-    icon: 'shapes',
     title: 'A canvas',
     body: 'A whiteboard for sticky notes, shapes, frames and your pages, to plan things out before you write them down.',
     light: canvasLight,
@@ -124,7 +112,6 @@ const tour = [
     sizes: 'calc(100vw - 32px)',
   },
   {
-    icon: 'smartphone',
     title: 'On a phone',
     body: 'The same app on Android, iPhone and iPad, with your notes on the device, so it works without a connection.',
     light: phoneLight,
@@ -135,7 +122,6 @@ const tour = [
     phone: true,
   },
 ] satisfies {
-  icon: IconName;
   title: string;
   body: string;
   light: ImageMetadata;
@@ -147,12 +133,11 @@ const tour = [
 }[];
 
 const more = [
-  ['Databases', 'Table, board, calendar, list and gallery views, relations, rollups and Notion’s formula language.'],
   ['Sharing', 'Workspaces with owners, editors, viewers and guests, and private pages. Share a page with people or groups, and give roles by your sign-in provider’s groups, kept current over SCIM.'],
   ['Version history', 'Every version of every page, kept on the server and your devices, and any of them restored.'],
   ['Search and Ask', 'Search by meaning and ask questions of your notes, with any AI provider or your own models. Drusite works fully without AI.'],
   ['Meeting notes', 'Record or upload a meeting, and get a summary, decisions, action items and the transcript.'],
-  ['Journal and canvas', 'A page for every day, and a whiteboard for notes, shapes and pages.'],
+  ['Journal', 'A page for every day, kept beside the rest of your notes.'],
   ['Publish to the web', 'Publish a page as a read-only web page, or a set of pages as a small site.'],
   ['A Markdown folder', 'On a desktop, keep your pages as plain Markdown files, in step both ways.'],
 ] as const;
@@ -199,25 +184,9 @@ const helmVersion = version ? ` \\\n  --version ${version}` : '';
   description="Drusite is an open-source notes app with Notion’s pages and databases. Your notes live on a server you run, and any workspace can be end-to-end encrypted."
 >
   <section class="hero">
-    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="hero-stage">
-      <HeroScene />
-      <div class="wrap hero-text">
-        <Image class="hero-icon" src={iconImg} alt="The Drusite icon: amethyst crystals" width={96} height={96} densities={[1, 2]} loading="eager" />
-        <h1>
-          <span class="visually-hidden">Notes on your own server</span>
-          <span class="rotator" aria-hidden="true" style={`--n:${words.length}`}>
-            {
-              words.map((w, i) => (
-                <span class="word" style={`--i:${i}`}>
-                  <Icon name={w.icon} size={20} class="word-icon" />
-                  {w.text}
-                </span>
-              ))
-            }
-          </span>
-          <span class="h1-rest" aria-hidden="true">on your own server</span>
-        </h1>
+    <div class="hero-inner">
+      <div class="hero-text">
+        <h1>Notes on your own server</h1>
         <p class="lede">
           Drusite is an open-source notes app with Notion’s pages and databases, that keeps your notes on a server you
           run and can encrypt them end to end.
@@ -227,11 +196,9 @@ const helmVersion = version ? ` \\\n  --version ${version}` : '';
           <a class="button" href="#self-host">Run a server<Icon name="arrow" size={18} /></a>
         </div>
         <p class="meta">
-          {version ? <>Version {version}</> : <>Latest release</>} · macOS, Windows, Linux, Android, iOS and the web · AGPL-3.0
+          {version ? <>Version {version}</> : <>The latest release</>} for macOS, Windows, Linux, Android, iOS and the web
         </p>
       </div>
-    </div>
-    <div class="wrap-wide hero-shot">
       <div class="phone hero-phone">
         <Shot
           light={phoneLight}
@@ -241,13 +208,13 @@ const helmVersion = version ? ` \\\n  --version ${version}` : '';
           sizes="300px"
         />
       </div>
-      <div class="window hero-desktop tilt">
+      <div class="window hero-desktop">
         <Shot
-          light={pageLight}
-          dark={pageDark}
-          alt="A page in Drusite: a sidebar of pages on the left, and a page called Riverbend Garden with a tip about watering and a checklist of spring tasks."
-          widths={[720, 1080, 1440, 2160, 2880]}
-          sizes="(min-width: 1240px) 1200px, calc(100vw - 32px)"
+          light={boardLight}
+          dark={boardDark}
+          alt="A database of garden tasks in Drusite, shown as a board in columns for Not started, In progress and Done, with a sidebar of pages on the left."
+          widths={[960, 1440, 1920, 2880]}
+          sizes="1000px"
           eager
         />
       </div>
@@ -272,21 +239,33 @@ const helmVersion = version ? ` \\\n  --version ${version}` : '';
   <section id="features" class="section">
     <div class="wrap">
       <h2>What sets it apart</h2>
-      <ul class="features">
+      <div class="lead">
         {
-          features.map((f) => (
-            <li class="feature reveal">
-              <span class="feature-icon">
-                <Icon name={f.icon} size={20} />
-              </span>
-              <h3>{f.title}</h3>
-              <p>{f.body}</p>
-              {f.link && (
+          lead.map((f) => (
+            <article class="lead-item">
+              <Figure name={f.figure} />
+              <div class="lead-text">
+                <h3>{f.title}</h3>
+                <p>{f.body}</p>
                 <a class="more" href={f.link.href}>
                   {f.link.text}
                   <Icon name="arrow" size={14} />
                 </a>
-              )}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+      <ul class="features">
+        {
+          features.map((f) => (
+            <li class="feature">
+              <h3>{f.title}</h3>
+              <p>{f.body}</p>
+              <a class="more" href={f.link.href}>
+                {f.link.text}
+                <Icon name="arrow" size={14} />
+              </a>
             </li>
           ))
         }
@@ -297,15 +276,11 @@ const helmVersion = version ? ` \\\n  --version ${version}` : '';
   <section id="screens" class="section tinted">
     <div class="wrap">
       <h2>Pages, databases and a canvas</h2>
-      <p class="section-lede">Every database is a set of pages, with as many views as you like. On a phone, it’s the same app.</p>
       <div class="tour">
         <ol class="tour-steps">
           {
             tour.map((t) => (
               <li class="tour-step">
-                <span class="tour-icon">
-                  <Icon name={t.icon} size={20} />
-                </span>
                 <h3>{t.title}</h3>
                 <p>{t.body}</p>
                 <figure class:list={['tour-inline', t.phone && 'is-phone']}>
@@ -327,17 +302,19 @@ const helmVersion = version ? ` \\\n  --version ${version}` : '';
           }
         </div>
       </div>
-      <h3 class="more-title">Also in it</h3>
-      <dl class="more-list">
-        {
-          more.map(([t, d]) => (
-            <div class="reveal">
-              <dt>{t}</dt>
-              <dd>{d}</dd>
-            </div>
-          ))
-        }
-      </dl>
+      <div class="more-list">
+        <h3 class="more-title">Also in it</h3>
+        <dl>
+          {
+            more.map(([t, d]) => (
+              <div>
+                <dt>{t}</dt>
+                <dd>{d}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
     </div>
   </section>
 
@@ -361,7 +338,7 @@ const helmVersion = version ? ` \\\n  --version ${version}` : '';
       <ul class="platforms">
         {
           platforms.map((p) => (
-            <li class="platform reveal">
+            <li class="platform">
               <div class="platform-head">
                 <Icon name={p.icon} size={22} />
                 <h3>{p.name}</h3>
@@ -395,7 +372,7 @@ const helmVersion = version ? ` \\\n  --version ${version}` : '';
     </div>
   </section>
 
-  <section id="self-host" class="section tinted">
+  <section id="self-host" class="section tinted last">
     <div class="wrap">
       <h2>Run your own server</h2>
       <p class="section-lede">
@@ -403,28 +380,31 @@ const helmVersion = version ? ` \\\n  --version ${version}` : '';
         Try it on your own computer in ten minutes, then take it to production.
       </p>
       <div class="hosting">
-        <div class="host-card reveal">
+        <div class="host-card">
           <h3>Docker Compose</h3>
           <p>The server, PostgreSQL and SeaweedFS on one machine.</p>
-          <div class="term"><div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span>Terminal</div><pre><code>git clone --depth 1 https://github.com/drusitehq/drusite.git
+          <pre><code>git clone --depth 1 https://github.com/drusitehq/drusite.git
 cd drusite/deploy/compose
 ./setup.sh
 docker compose up -d
-docker compose run --rm drusite account create you@example.com</code></pre></div>
+docker compose run --rm drusite account create you@example.com</code></pre>
           <a class="more" href={`${DOCS}/self-hosting/quick-start.html`}>Run a server in ten minutes<Icon name="arrow" size={14} /></a>
         </div>
-        <div class="host-card reveal">
+        <div class="host-card">
           <h3>Kubernetes with Helm</h3>
           <p>The chart, with your own database and object store.</p>
-          <div class="term"><div class="term-bar" aria-hidden="true"><span class="dots"><i></i><i></i><i></i></span>Terminal</div><pre><code>helm install drusite oci://ghcr.io/drusitehq/charts/drusite{helmVersion} \
-  -n drusite -f values.yaml</code></pre></div>
+          <pre><code>helm install drusite oci://ghcr.io/drusitehq/charts/drusite{helmVersion} \
+  -n drusite -f values.yaml</code></pre>
           <a class="more" href={`${DOCS}/self-hosting/helm.html`}>Kubernetes with Helm<Icon name="arrow" size={14} /></a>
         </div>
       </div>
-      <p class="fineprint">
-        <a href={`${DOCS}/self-hosting/`}>Self-hosting</a> covers the rest: HTTPS, single sign-on, email, AI providers,
-        backups and upgrades.
-      </p>
+      <div class="closing">
+        <p class="fineprint">
+          <a href={`${DOCS}/self-hosting/`}>Self-hosting</a> covers the rest: HTTPS, single sign-on, email, AI providers,
+          backups and upgrades.
+        </p>
+        <Crystals />
+      </div>
     </div>
   </section>
 </Base>

@@ -38,6 +38,6 @@ const fallback = await getImage({ src: light, width: widths[Math.floor(widths.le
     height={light.height}
     loading={eager ? 'eager' : 'lazy'}
     fetchpriority={eager ? 'high' : 'auto'}
-    decoding="async"
+    decoding={eager ? 'sync' : 'async'}
   />
 </picture>
