@@ -1,0 +1,76 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
+// One way to run a server: its steps in order, each with its commands and a button that copies
+// them (lib/copy.ts). The commands are the ones in the docs' own guides, so keep them in step.
+
+import Icon from './Icon.astro';
+import Logo, { type LogoName } from './Logo.astro';
+
+export interface Step {
+  title: string;
+  /** Lines to run as they are. A line that ends in a backslash goes on in the next. */
+  commands?: string[];
+  /** For a step that isn't a command. */
+  link?: { href: string; text: string };
+}
+
+interface Props {
+  logos: LogoName[];
+  title: string;
+  note: string;
+  steps: Step[];
+  /** Whether all the steps can be run in one go. */
+  whole?: boolean;
+  guide: { href: string; text: string };
+}
+
+const { logos, title, note, steps, whole = false, guide } = Astro.props;
+const goesOn = (lines: string[], i: number) => i > 0 && lines[i - 1].endsWith('\\');
+---
+
+<div class="host-card">
+  <div class="host-head">
+    <span class="host-logos">{logos.map((name) => <Logo name={name} size={36} />)}</span>
+    {
+      whole && (
+        <button class="copy copy-all" type="button" data-copy={steps.flatMap((s) => s.commands ?? []).join('\n')} data-all>
+          <span class="copy-icons">
+            <Icon name="copy" size={16} />
+            <Icon name="check" size={16} />
+          </span>
+          <span data-label>Copy all</span>
+        </button>
+      )
+    }
+  </div>
+  <h3>{title}</h3>
+  <p>{note}</p>
+  <ol class="steps">
+    {
+      steps.map((s) => (
+        <li class="step">
+          <span class="step-title">{s.title}</span>
+          {s.link && (
+            <a class="more" href={s.link.href}>
+              {s.link.text}
+              <Icon name="arrow" size={14} />
+            </a>
+          )}
+          {s.commands && (
+            <div class="command">
+              <pre tabindex="0"><code>{s.commands.map((line, i, all) => <span class:list={['line', goesOn(all, i) && 'goes-on']}>{line}{'\n'}</span>)}</code></pre>
+              <button class="copy" type="button" aria-label={`Copy: ${s.title}`} data-copy={s.commands.join('\n')}>
+                <span class="copy-icons">
+                  <Icon name="copy" size={16} />
+                  <Icon name="check" size={16} />
+                </span>
+              </button>
+            </div>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+  <a class="more" href={guide.href}>{guide.text}<Icon name="arrow" size={14} /></a>
+</div>

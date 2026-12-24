@@ -1,0 +1,22 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
+// Where lib/bed.ts grows its crystals, behind the hero's words and screenshot. It is decoration, so
+// screen readers skip it. p5.js is large, so it only loads once the page has, and not at all for a
+// reader who asks their browser to save data: the hero then ends on its own space.
+---
+
+<div class="bed" aria-hidden="true" data-bed></div>
+
+<script>
+  const host = document.querySelector<HTMLElement>('[data-bed]');
+  const hero = host?.closest<HTMLElement>('.hero');
+  const saving = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+
+  if (host && hero && !saving) {
+    const load = () => import('../lib/bed').then(({ grow }) => grow(host, hero));
+    const idle = () => ('requestIdleCallback' in window ? requestIdleCallback(load, { timeout: 1500 }) : setTimeout(load, 200));
+    if (document.readyState === 'complete') idle();
+    else addEventListener('load', idle, { once: true });
+  }
+</script>

@@ -1,0 +1,30 @@
+---
+// SPDX-License-Identifier: AGPL-3.0-or-later
+//
+// A line drawing that answers the pointer, from Hairline (https://hairline.lucasmarkes.com, MIT,
+// Copyright (c) 2026 Lucas Marques). It is bundled with the site, so nothing loads from elsewhere.
+// It is decoration beside text that says the same, so screen readers skip it, and without
+// JavaScript its space closes up. Its colours are in global.css, under "Line drawings".
+
+interface Props {
+  name: 'cabinet' | 'vault' | 'relay' | 'laptop' | 'phone';
+}
+
+const { name } = Astro.props;
+---
+
+<div class="figure" aria-hidden="true"><div data-figure={name}></div></div>
+
+<script>
+  import { cabinet, laptop, phone, relay, vault } from '@lucasmarkes/hairline';
+
+  const figures = { cabinet, laptop, phone, relay, vault };
+  // Where there is no pointer to answer, a drawing on screen shows what it does by itself.
+  const play = matchMedia('(hover: none)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-figure]').forEach((el) => {
+    // Each download has one, but only the reader's own system shows it.
+    if (!el.offsetParent) return;
+    figures[el.dataset.figure as keyof typeof figures](el, { play, intensity: 0.6 });
+  });
+</script>
