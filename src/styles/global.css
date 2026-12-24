@@ -395,7 +395,7 @@ a.dropping > .lucide-download path:not(:nth-child(2)) {
   font-size: clamp(17px, 1.5vw, 19px);
   line-height: 1.5;
   color: var(--text-2);
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 .actions {
@@ -1220,6 +1220,7 @@ a.dropping > .lucide-download path:not(:nth-child(2)) {
   display: inline-flex;
   align-self: flex-start;
   margin-bottom: 20px;
+  transform-origin: 0 100%;
   transition:
     transform 180ms ease-out,
     color 180ms ease-out;
@@ -1292,15 +1293,10 @@ a.dropping > .lucide-download path:not(:nth-child(2)) {
       var(--shadow-md);
   }
 
-  /* The logo stands off the card as it leans. */
-  .platform:hover,
-  .platform:hover .platform-body {
-    transform-style: preserve-3d;
-  }
-
+  /* The logo grows from its left edge, so it stays in line with the words under it. */
   .platform:hover .platform-logo {
     color: var(--accent-text);
-    transform: translateZ(36px);
+    transform: scale(1.12);
   }
 }
 
