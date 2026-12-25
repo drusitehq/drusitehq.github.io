@@ -52,7 +52,7 @@ export function latestRelease(): Promise<Release | null> {
   return cached;
 }
 
-async function fetchLatest(): Promise<Release | null> {
+async function ask<T>(path: string): Promise<T> {
   const headers: Record<string, string> = {
     accept: 'application/vnd.github+json',
     'x-github-api-version': '2022-11-28',
@@ -61,13 +61,31 @@ async function fetchLatest(): Promise<Release | null> {
   // In GitHub Actions the workflow passes its token, for a higher rate limit.
   const token = process.env.GITHUB_TOKEN;
   if (token) headers.authorization = `Bearer ${token}`;
+  const res = await fetch(`https://api.github.com/repos/${REPO}${path}`, {
+    headers,
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) throw new Error(`GitHub answered ${res.status} ${res.statusText}`);
+  return (await res.json()) as T;
+}
+
+let counted: Promise<number> | undefined;
+
+/** How many stars the app's repository has, or 0 if GitHub can't be reached. */
+export function starCount(): Promise<number> {
+  counted ??= ask<{ stargazers_count: number }>('').then(
+    (r) => r.stargazers_count,
+    (e) => {
+      console.warn(`[release] Couldn't read the number of stars; leaving it out. ${e}`);
+      return 0;
+    },
+  );
+  return counted;
+}
+
+async function fetchLatest(): Promise<Release | null> {
   try {
-    const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, {
-      headers,
-      signal: AbortSignal.timeout(15_000),
-    });
-    if (!res.ok) throw new Error(`GitHub answered ${res.status} ${res.statusText}`);
-    const r = (await res.json()) as GitHubRelease;
+    const r = await ask<GitHubRelease>('/releases/latest');
     const assets: Release['assets'] = {};
     for (const a of r.assets) {
       for (const [key, re] of Object.entries(PATTERNS) as [AssetKey, RegExp][]) {

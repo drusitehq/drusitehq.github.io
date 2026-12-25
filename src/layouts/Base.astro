@@ -3,7 +3,9 @@
 import '../styles/global.css';
 import iconImg from '../assets/icon.png';
 import { Image } from 'astro:assets';
-import { REPO } from '../lib/release';
+import Icon from '../components/Icon.astro';
+import Logo from '../components/Logo.astro';
+import { REPO, starCount } from '../lib/release';
 
 interface Props {
   title: string;
@@ -11,6 +13,8 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
+const stars = await starCount();
+const starred = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(stars);
 // The 404 page is served at any missing address, so it has no address of its own.
 const notFound = Astro.url.pathname.startsWith('/404');
 const canonical = new URL(notFound ? '/' : Astro.url.pathname, Astro.site);
@@ -42,23 +46,40 @@ const og = new URL('/og.png', Astro.site);
   </head>
   <body>
     <a class="skip" href="#main">Skip to the content</a>
-    <header class="site-header">
-      <div class="wrap header-inner">
+    <header class="site-header" data-header>
+      <div class="header-inner">
         <a class="brand" href="/" aria-label="Drusite, home">
-          <Image src={iconImg} alt="" width={28} height={28} densities={[1, 2]} loading="eager" />
-          <span>Drusite</span>
+          <span class="brand-icon">
+            <Image src={iconImg} alt="" width={38} height={38} densities={[1, 2]} loading="eager" />
+          </span>
+          <span class="brand-name">Drusite</span>
         </a>
         <nav aria-label="Main">
-          <ul>
+          <ul data-nav>
             <li class="nav-section"><a href="/#features">Features</a></li>
-            <li class="nav-section"><a href="/#download">Download</a></li>
             <li class="nav-section"><a href="/#self-host">Self-host</a></li>
             <li><a href="https://docs.drusite.dev/">Docs</a></li>
-            <li><a href={`https://github.com/${REPO}`}>GitHub</a></li>
           </ul>
         </nav>
+        <div class="header-side">
+          <a
+            class="header-github"
+            href={`https://github.com/${REPO}`}
+            aria-label={`Drusite on GitHub${stars > 0 ? `, stars: ${starred}` : ''}`}
+            title="GitHub"
+          >
+            <Logo name="github" size={20} />
+            {stars > 0 && <span class="stars"><Icon name="star" size={14} />{starred}</span>}
+          </a>
+          <a class="button primary header-get" href="/#download"><Icon name="download" size={16} />Download</a>
+        </div>
       </div>
     </header>
+    <script>
+      import { header } from '../lib/header';
+
+      header(document.querySelector('[data-header]')!);
+    </script>
     <main id="main">
       <slot />
     </main>
